@@ -211,4 +211,14 @@ describe('Update cycle', () => {
             expect(mockGenerator.context.resources.getString('Title')).toEqual('Rows & columns <all>');
         });
     });
+
+    describe('security', () => {
+        it('is filled in for a column that is not secured', () => {
+            expect(mockGenerator.context.parameters.text.security).toEqual({
+                editable: true,
+                readable: true,
+                secured: false,
+            });
+        });
+    });
 });
