@@ -37,4 +37,19 @@ describe('FormattingMock', () => {
         const result = formatting.formatDecimal(10098, 2);
         expect(result).toEqual('10,098.00');
     });
+
+    describe('formatTime', () => {
+        it('returns the local time', () => {
+            expect(formatting.formatTime(new Date(2026, 11, 23, 15, 5), 1)).toMatch(/^3:05\sPM$/);
+        });
+
+        it('returns the UTC time for the values that are independent of the time zone', () => {
+            expect(formatting.formatTime(new Date('2026-12-23T15:05:00Z'), 3)).toMatch(/^3:05\sPM$/);
+        });
+
+        it('uses the locale', () => {
+            formatting.locale = 'it-IT';
+            expect(formatting.formatTime(new Date(2026, 11, 23, 15, 5), 1)).toEqual('15:05');
+        });
+    });
 });
