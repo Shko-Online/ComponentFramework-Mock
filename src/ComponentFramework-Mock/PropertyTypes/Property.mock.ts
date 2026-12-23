@@ -45,5 +45,6 @@ export class PropertyMock implements ComponentFramework.PropertyTypes.Property {
         this.error = false;
         this.errorMessage = '';
         this.type = '';
+        this.security = { editable: true, readable: true, secured: false };
     }
 }

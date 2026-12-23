@@ -11,42 +11,35 @@ import {
     DateTimePropertyMock,
     LookupPropertyMock,
     MultiSelectOptionSetPropertyMock,
+    PropertyMock,
     PropertyToMock,
 } from '../ComponentFramework-Mock/PropertyTypes';
 import { arrayEqual } from '../utils';
+import { notifyAfterUpdateView } from './updateViewCycle';
 
 /**
  * Compares the value of an update with the current value of a bound property.
- * @returns Whether the value changed, and whether it is a lookup (the first item of the array is stored)
+ * @returns Whether the value changed, and the value to store: a lookup is stored without the array around it
  */
-const compareWithProperty = (property: unknown, value: unknown): { changed: boolean; isLookup: boolean } => {
-    if (Array.isArray(value)) {
-        const arrayUpdate = value as number[];
-        return {
-            changed: !arrayEqual(arrayUpdate, (property as MultiSelectOptionSetPropertyMock).raw),
-            isLookup: typeof arrayUpdate[0] === 'object',
-        };
-    }
-    if (value instanceof Date) {
-        return {
-            changed: (property as DateTimePropertyMock).raw?.getTime() !== value.getTime(),
-            isLookup: false,
-        };
-    }
-    if (typeof value === 'object') {
-        const lookup = value as ComponentFramework.LookupValue;
-        const raw = (property as LookupPropertyMock).raw;
+const compareWithProperty = (property: PropertyMock, value: unknown): { changed: boolean; value: any } => {
+    if (property instanceof LookupPropertyMock) {
+        const lookup = (Array.isArray(value) ? value[0] : value) as ComponentFramework.LookupValue | null | undefined;
+        const current = property.raw?.[0] as ComponentFramework.LookupValue | undefined;
         return {
             changed:
-                raw === null ||
-                raw.length === 0 ||
-                raw[0].entityType !== lookup.entityType ||
-                raw[0].id !== lookup.id ||
-                raw[0].name !== lookup.name,
-            isLookup: true,
+                current?.entityType !== lookup?.entityType ||
+                current?.id !== lookup?.id ||
+                current?.name !== lookup?.name,
+            value: lookup ?? null,
         };
     }
-    return { changed: (property as MultiSelectOptionSetPropertyMock).raw !== value, isLookup: false };
+    if (Array.isArray(value) && property instanceof MultiSelectOptionSetPropertyMock) {
+        return { changed: !arrayEqual(value as number[], property.raw), value };
+    }
+    if (value instanceof Date) {
+        return { changed: (property as DateTimePropertyMock).raw?.getTime() !== value.getTime(), value };
+    }
+    return { changed: property.raw !== value, value };
 };
 
 /**
@@ -67,7 +60,7 @@ export const mockNotifyOutputChanged = <
     executeUpdateView: () => void,
 ) => {
     mockGenerator.context.factory.requestRender.callsFake(() => {
-        setInterval(() => executeUpdateView(), 0);
+        setTimeout(() => executeUpdateView(), 0);
     });
 
     mockGenerator.context.mode.setFullScreen.callsFake((value) => {
@@ -84,7 +77,7 @@ export const mockNotifyOutputChanged = <
         for (const k in items) {
             if (!(k in mockGenerator.context._parameters)) continue;
             const property = mockGenerator.context._parameters[k as keyof PropertyToMock<TInputs>];
-            const { changed, isLookup } = compareWithProperty(property, items[k]);
+            const { changed, value } = compareWithProperty(property as PropertyMock, items[k]);
             if (!changed) continue;
 
             mockGenerator.context.updatedProperties.push(k);
@@ -92,7 +85,7 @@ export const mockNotifyOutputChanged = <
                 column: property._boundColumn,
                 row: property._boundRow,
                 table: property._boundTable,
-                value: isLookup ? (items[k] as ComponentFramework.LookupValue[])[0] : items[k],
+                value,
             });
         }
         if (mockGenerator.context.updatedProperties.length > 0) {
@@ -100,7 +93,7 @@ export const mockNotifyOutputChanged = <
         }
     });
 
-    mockGenerator.notifyOutputChanged.callsFake(() => {
+    const processOutputs = () => {
         const updates = getOutputs?.();
         if (!updates) return;
 
@@ -108,12 +101,12 @@ export const mockNotifyOutputChanged = <
         for (const k in updates) {
             if (k in mockGenerator.context._parameters) {
                 const property = mockGenerator.context._parameters[k];
-                const { changed, isLookup } = compareWithProperty(property, updates[k]);
+                const { changed, value } = compareWithProperty(property as PropertyMock, updates[k]);
                 if (!changed) continue;
 
                 mockGenerator.context.updatedProperties.push(k);
                 mockGenerator.metadata.UpdateValue(
-                    isLookup ? (updates[k] as ComponentFramework.LookupValue[])[0] : updates[k],
+                    value,
                     property._boundTable,
                     property._boundColumn,
                     property._boundRow,
@@ -127,5 +120,7 @@ export const mockNotifyOutputChanged = <
         }
         executeUpdateView();
         mockGenerator.onOutputChanged?.(updates);
-    });
+    };
+
+    mockGenerator.notifyOutputChanged.callsFake(() => notifyAfterUpdateView(mockGenerator, processOutputs));
 };

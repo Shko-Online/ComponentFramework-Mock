@@ -21,7 +21,7 @@ export const mockSetControlResource = <
         mockGenerator.context.resources.getString.callsFake((id) => {
             const element = Array.from(elements).find((data) => data.getAttribute('name') === id);
             if (element) {
-                return element.getElementsByTagName('value')[0].innerHTML;
+                return element.getElementsByTagName('value')[0].textContent ?? '';
             }
             throw new Error(`Could not find string with id '${id}'`);
         });

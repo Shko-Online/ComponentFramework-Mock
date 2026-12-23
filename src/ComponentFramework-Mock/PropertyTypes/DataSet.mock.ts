@@ -13,6 +13,7 @@ import { EntityRecordMock } from './DataSetApi/EntityRecord.mock';
 import { FilteringMock } from './DataSetApi/Filtering.mock';
 import { LinkingMock } from './DataSetApi/Linking.mock';
 import { PagingMock } from './DataSetApi/Paging.mock';
+import { matchesFilter, sortRows } from './DataSetApi/queryRows';
 import { MetadataDB } from '../../ComponentFramework-Mock-Generator/Metadata.db';
 import { AttributeMetadataGenerator } from '../../utils/AttributeMetadataGenerator';
 
@@ -33,6 +34,11 @@ export class DataSetMock implements ComponentFramework.PropertyTypes.DataSet {
     _delay: number;
     _SelectedRecordIds: string[];
     _updateView?: () => void;
+    /**
+     * Starts the load of the dataset and pushes the results to the control in another `updateView`.
+     * Mocked by the generators.
+     */
+    _requestLoad?: () => void;
     addColumn?: SinonStub<[name: string, entityAlias?: string], void>;
     columns: Column[];
     delete: SinonStub<[ids: string[]], Promise<void>>;
@@ -161,43 +167,23 @@ export class DataSetMock implements ComponentFramework.PropertyTypes.DataSet {
             const columnsResult = this._db.GetAllRows(`${this._boundTable}@columns`);
             this.columns = columnsResult.rows as Column[];
             const rows = this._db.GetAllRows(this._boundTable);
-            const records: EntityRecordMock[] = this._loading
-                ? []
-                : rows.rows.map(
-                      (item) =>
-                          new EntityRecordMock(
-                              db,
-                              this._boundTable,
-                              item[rows.entityMetadata?.PrimaryIdAttribute || 'id'],
-                              this._updateView,
-                          ),
-                  );
-            this.records = {};
+            const primaryIdAttribute = rows.entityMetadata?.PrimaryIdAttribute || 'id';
             this.loading = this._loading;
-            records.forEach((record) => {
-                this.records[record.getRecordId()] = record;
-            });
-
-            this.paging.pageSize = this.paging._pageSize;
-            this.paging.totalResultCount = records.length;
-            if (this.sorting.length > 0) {
-                const sort = this.sorting[0];
-                this.sortedRecordIds = records
-                    .map((x) => x)
-                    .sort((record1, record2) =>
-                        sort.sortDirection === 0
-                            ? record1.getFormattedValue(sort.name)?.localeCompare(record2.getFormattedValue(sort.name))
-                            : record2.getFormattedValue(sort.name)?.localeCompare(record1.getFormattedValue(sort.name)),
-                    )
-                    .map((record) => record.getRecordId());
+            let loadedRows: typeof rows.rows = [];
+            if (this._loading) {
+                this.paging.pageSize = this.paging._pageSize;
+                this.paging.totalResultCount = 0;
             } else {
-                this.sortedRecordIds = records
-                    .map((x) => x)
-                    .sort((record1, record2) =>
-                        record1.getNamedReference()?.name?.localeCompare(record2.getNamedReference()?.name),
-                    )
-                    .map((record) => record.getRecordId());
+                const sorting = this.sorting.length > 0 ? this.sorting : this._defaultSorting(rows.entityMetadata);
+                const filteredRows = rows.rows.filter((row) => matchesFilter(row, this.filtering._Filter));
+                loadedRows = this.paging._GetLoadedRows(sortRows(filteredRows, sorting));
             }
+
+            this.records = {};
+            this.sortedRecordIds = loadedRows.map((row) => row[primaryIdAttribute]);
+            this.sortedRecordIds.forEach((id) => {
+                this.records[id] = new EntityRecordMock(db, this._boundTable, id, this._updateView);
+            });
         });
         this.loading = true;
         this._loading = true;
@@ -206,6 +192,7 @@ export class DataSetMock implements ComponentFramework.PropertyTypes.DataSet {
         this.sorting = [];
         this.columns = [];
         this.paging = new PagingMock();
+        this.paging._requestLoad = () => this._Reload();
         this.filtering = new FilteringMock();
         this.records = {};
         this.clearSelectedRecordIds = stub();
@@ -214,7 +201,10 @@ export class DataSetMock implements ComponentFramework.PropertyTypes.DataSet {
         });
         this.delete = stub();
         this.delete.callsFake((ids) => {
-            return new Promise((resolve) => resolve());
+            ids.forEach((id) => this._db.RemoveRow(this._boundTable, id));
+            this._SelectedRecordIds = this._SelectedRecordIds.filter((id) => !ids.includes(id));
+            this._Reload();
+            return Promise.resolve();
         });
         this.getDataSetCapabilities = stub();
         this.getDataSetCapabilities.callsFake(() => ({ ...this._dataSetCapabilities }));
@@ -238,6 +228,7 @@ export class DataSetMock implements ComponentFramework.PropertyTypes.DataSet {
         });
         this.openDatasetItem = stub();
         this.refresh = stub();
+        this.refresh.callsFake(() => this._Reload());
         this.setSelectedRecordIds = stub();
         this.setSelectedRecordIds.callsFake((ids) => {
             if (!ids) {
@@ -253,6 +244,22 @@ export class DataSetMock implements ComponentFramework.PropertyTypes.DataSet {
             }
             this._SelectedRecordIds = ids;
         });
+    }
+
+    /**
+     * Loads the records with the current filter, sorting and paging.
+     */
+    private _Reload() {
+        if (this._requestLoad) {
+            this._loading = true;
+            this._requestLoad();
+        } else {
+            this._Refresh();
+        }
+    }
+
+    private _defaultSorting(entityMetadata?: ShkoOnline.EntityMetadata) {
+        return [{ name: entityMetadata?.PrimaryNameAttribute || 'name', sortDirection: 0 as const }];
     }
 }
 

@@ -27,8 +27,8 @@ module.exports = {
             '@babel/preset-env',
             {
                 shippedProposals: true,
-                useBuiltIns: 'usage',
-                corejs: '3',
+                // Polyfills are up to the application: importing core-js here would make it a dependency of the package
+                useBuiltIns: false,
                 targets,
                 modules,
             },

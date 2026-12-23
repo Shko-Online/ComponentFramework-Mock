@@ -9,9 +9,12 @@ export { EntityRecordMock, FilteringMock, LinkingMock, PagingMock } from './Data
 export { DateTimePropertyMock } from './DateTimeProperty.mock';
 export { DecimalNumberPropertyMock } from './DecimalNumberProperty.mock';
 export { EnumPropertyMock } from './EnumProperty.mock';
+export { ImagePropertyMock } from './ImageProperty.mock';
+export type { ImageValue } from './ImageProperty.mock';
 export { LookupPropertyMock } from './LookupProperty.mock';
 export { MultiSelectOptionSetPropertyMock } from './MultiSelectOptionSetProperty.mock';
 export { NumberPropertyMock } from './NumberProperty.mock';
+export { ObjectPropertyMock } from './ObjectProperty.mock';
 export { OptionSetPropertyMock } from './OptionSetProperty.mock';
 export { PropertyMock } from './Property.mock';
 export type { MockToRaw, PropertyMap, PropertyToMock } from './PropertyMap';

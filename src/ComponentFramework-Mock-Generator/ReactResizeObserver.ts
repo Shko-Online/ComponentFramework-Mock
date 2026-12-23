@@ -10,6 +10,7 @@ import { createElement, Fragment, useCallback, useEffect, useRef, useState } fro
 import { ComponentFrameworkMockGeneratorReact } from './ComponentFramework-Mock-Generator-React';
 import { mockNotifyOutputChanged } from './mockNotifyOutputChanged';
 import { mockRefreshDatasets } from './mockRefreshDatasets';
+import { runUpdateView } from './updateViewCycle';
 import { DataSetMock } from '../ComponentFramework-Mock/PropertyTypes';
 
 export interface ReactResizeObserverProps<
@@ -32,8 +33,10 @@ export const ReactResizeObserver = <
         createElement(Fragment),
     );
     const updateView = useCallback(() => {
-        setComponent(
-            componentFrameworkMockGeneratorReact.control.updateView(componentFrameworkMockGeneratorReact.context),
+        runUpdateView(componentFrameworkMockGeneratorReact, () =>
+            setComponent(
+                componentFrameworkMockGeneratorReact.control.updateView(componentFrameworkMockGeneratorReact.context),
+            ),
         );
     }, [setComponent, componentFrameworkMockGeneratorReact]);
     useEffect(() => {

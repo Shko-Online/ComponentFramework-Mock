@@ -8,6 +8,8 @@ import type { SinonStub } from 'sinon';
 
 type DateTimeFieldBehavior = ComponentFramework.FormattingApi.Types.DateTimeFieldBehavior;
 
+const TIME_ZONE_INDEPENDENT: DateTimeFieldBehavior = 3;
+
 const symbolToCurrency: { [key: string]: string } = {
     '€': 'EUR',
     $: 'USD',
@@ -98,7 +100,10 @@ export class FormattingMock implements ComponentFramework.Formatting {
         });
         this.formatTime = stub();
         this.formatTime.callsFake((value: Date, behavior: DateTimeFieldBehavior) => {
-            throw new Error('Method not implemented.');
+            return value.toLocaleTimeString(this.locale, {
+                timeStyle: 'short',
+                timeZone: behavior === TIME_ZONE_INDEPENDENT ? 'UTC' : undefined,
+            });
         });
         this.getWeekOfYear = stub();
         this.getWeekOfYear.callsFake((value: Date) => {
