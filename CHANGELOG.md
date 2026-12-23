@@ -1,3 +1,23 @@
+# [0.13.0](https://github.com/Shko-Online/ComponentFramework-Mock/compare/v0.12.1...v0.13.0) (2026-12-23)
+
+
+### Bug Fixes
+
+* accept a lookup value in UpdateValues ([1aae145](https://github.com/Shko-Online/ComponentFramework-Mock/commit/1aae145c5a7f0e980d2b0221b273d060b8f02a52))
+* decode XML entities in getString ([79fca30](https://github.com/Shko-Online/ComponentFramework-Mock/commit/79fca30dfde61d50e1d234c74497e2c33fa6d67b))
+* do not import core-js in the published files ([69b9144](https://github.com/Shko-Online/ComponentFramework-Mock/commit/69b9144282fed65ae3711ca9ef72ecd362a1193d))
+* process notifyOutputChanged after updateView returns ([d5a7d55](https://github.com/Shko-Online/ComponentFramework-Mock/commit/d5a7d554e37356e815bafb96e6a76e390436a095))
+* render once for every requestRender ([ca4b7ef](https://github.com/Shko-Online/ComponentFramework-Mock/commit/ca4b7ef20e84a522dacaf44bcbc6aa667b357452))
+* replace the saved keys in setControlState ([e3a43f6](https://github.com/Shko-Online/ComponentFramework-Mock/commit/e3a43f63794bf898ac5b640149f26099484ffb0a))
+
+
+### Features
+
+* add ObjectPropertyMock and ImagePropertyMock ([0433cf0](https://github.com/Shko-Online/ComponentFramework-Mock/commit/0433cf05707c8ed395b7e195852693eba03783de))
+* apply paging, filtering, sorting and deletes to datasets ([d5aa699](https://github.com/Shko-Online/ComponentFramework-Mock/commit/d5aa699ebe40605a05d602fda62fd3a1873fda98))
+* fill in the security of the properties ([f3bcafd](https://github.com/Shko-Online/ComponentFramework-Mock/commit/f3bcafded4b6b8085e184850156bb4f6b9544b4e))
+* implement formatTime ([6b5cfcb](https://github.com/Shko-Online/ComponentFramework-Mock/commit/6b5cfcb2fe5eb3274aadfe4b022866c0be30f6a5))
+
 ## [0.12.1](https://github.com/Shko-Online/ComponentFramework-Mock/compare/v0.12.0...v0.12.1) (2026-11-17)
 
 
