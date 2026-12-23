@@ -59,7 +59,7 @@ export const mockNotifyOutputChanged = <
     executeUpdateView: () => void,
 ) => {
     mockGenerator.context.factory.requestRender.callsFake(() => {
-        setInterval(() => executeUpdateView(), 0);
+        setTimeout(() => executeUpdateView(), 0);
     });
 
     mockGenerator.context.mode.setFullScreen.callsFake((value) => {

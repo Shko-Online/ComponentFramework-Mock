@@ -63,6 +63,15 @@ describe('Update cycle', () => {
         TestControl.onUpdateView = undefined;
     });
 
+    describe('requestRender', () => {
+        it('renders once', () => {
+            mockGenerator.context.factory.requestRender();
+            expect(control().updates).toEqual(1);
+            jest.advanceTimersByTime(1000);
+            expect(control().updates).toEqual(2);
+        });
+    });
+
     describe('UpdateValues', () => {
         it('accepts a lookup value', () => {
             mockGenerator.UpdateValues({ lookup: contact });
