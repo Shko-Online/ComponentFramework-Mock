@@ -18,6 +18,7 @@ import { mockNotifyOutputChanged } from './mockNotifyOutputChanged';
 import { ContextMock, DataSetMock } from '../ComponentFramework-Mock';
 import { showBanner } from '../utils';
 import { mockRefreshDatasets } from './mockRefreshDatasets';
+import { runUpdateView } from './updateViewCycle';
 
 /**
  * This class mocks the standard version of the PowerApps Component Framework control.
@@ -112,7 +113,7 @@ export class ComponentFrameworkMockGenerator<
 
     ExecuteUpdateView() {
         this.RefreshParameters();
-        this.control.updateView(this.context);
+        runUpdateView(this, () => this.control.updateView(this.context));
         this.RefreshDatasets();
     }
 }

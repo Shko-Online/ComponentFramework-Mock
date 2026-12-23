@@ -15,6 +15,7 @@ import {
     PropertyToMock,
 } from '../ComponentFramework-Mock/PropertyTypes';
 import { arrayEqual } from '../utils';
+import { notifyAfterUpdateView } from './updateViewCycle';
 
 /**
  * Compares the value of an update with the current value of a bound property.
@@ -92,7 +93,7 @@ export const mockNotifyOutputChanged = <
         }
     });
 
-    mockGenerator.notifyOutputChanged.callsFake(() => {
+    const processOutputs = () => {
         const updates = getOutputs?.();
         if (!updates) return;
 
@@ -119,5 +120,7 @@ export const mockNotifyOutputChanged = <
         }
         executeUpdateView();
         mockGenerator.onOutputChanged?.(updates);
-    });
+    };
+
+    mockGenerator.notifyOutputChanged.callsFake(() => notifyAfterUpdateView(mockGenerator, processOutputs));
 };
