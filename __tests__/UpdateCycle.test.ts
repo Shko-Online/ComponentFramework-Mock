@@ -202,4 +202,13 @@ describe('Update cycle', () => {
             expect(mockGenerator.state).toEqual({ page: 2, view: 'grid' });
         });
     });
+
+    describe('getString', () => {
+        it('decodes XML entities', () => {
+            mockGenerator.SetControlResource(
+                '<root><data name="Title"><value>Rows &amp; columns &lt;all&gt;</value></data></root>',
+            );
+            expect(mockGenerator.context.resources.getString('Title')).toEqual('Rows & columns <all>');
+        });
+    });
 });
