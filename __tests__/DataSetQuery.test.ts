@@ -117,6 +117,16 @@ describe('DataSetMock queries', () => {
             ]);
         });
 
+        it('sorts objects by their content', () => {
+            dataset._InitItems([
+                { id: '30', name: 'Row 30', choice: { value: 2 } },
+                { id: '31', name: 'Row 31', choice: { value: 1 } },
+            ]);
+            dataset.filtering.setFilter(filterBy('id', 8, ['30', '31']));
+            const ids = sortedBy({ name: 'choice', sortDirection: 0 }).map((record) => record.getRecordId());
+            expect(ids).toEqual(['31', '30']);
+        });
+
         it('puts empty values first in ascending order', () => {
             expect(sortedBy({ name: 'city', sortDirection: 0 })[0].getValue('city')).toBeFalsy();
         });
@@ -131,6 +141,7 @@ describe('DataSetMock queries', () => {
             ['greater or equal', filterBy('num', 4, '20'), 5],
             ['less or equal', filterBy('num', 5, '10'), 11],
             ['like', filterBy('name', 6, 'Row 1%'), 10],
+            ['like, with special characters', filterBy('name', 6, 'Row (1_.*'), 0],
             ['in', filterBy('num', 8, ['1', '2', '99']), 2],
             ['null', filterBy('city', 12), 15],
             ['on', filterBy('created', 25, '2026-01-03T12:00:00'), 1],

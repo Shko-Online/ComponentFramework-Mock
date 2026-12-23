@@ -18,19 +18,22 @@ const toComparable = (value: any, lookupKey: 'id' | 'name') =>
 /** A date without a time is a local date, not a UTC one */
 const toDate = (value: any) => new Date(/^\d{4}-\d{2}-\d{2}$/.test(value) ? `${value}T00:00:00` : value);
 
-const compareText = (a: unknown, b: unknown) => `${a}`.localeCompare(`${b}`, undefined, { sensitivity: 'accent' }); // Dataverse ignores the case
+const toText = (value: any): string => (typeof value === 'object' ? JSON.stringify(value) : `${value}`);
+
+/** Dataverse ignores the case */
+const compareText = (a: string, b: string) => a.localeCompare(b, undefined, { sensitivity: 'accent' });
 
 const compareWithText = (value: any, expected: string): number => {
     if (value instanceof Date) return value.getTime() - toDate(expected).getTime();
     if (typeof value === 'number') return value - Number(expected);
     if (typeof value === 'boolean') return Number(value) - Number(expected === 'true' || expected === '1');
-    return compareText(value, expected);
+    return compareText(toText(value), expected);
 };
 
 const like = (value: any, pattern: string) =>
     new RegExp(
         `^${pattern
-            .replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+            .replace(/[.*+?^${}()|[\]\\]/g, String.raw`\$&`)
             .replace(/%/g, '.*')
             .replace(/_/g, '.')}$`,
         'is',
@@ -123,7 +126,9 @@ const compareValues = (value1: any, value2: any): number => {
     const b = toComparable(value2, 'name');
     if (isEmpty(a) || isEmpty(b)) return Number(isEmpty(b)) - Number(isEmpty(a));
     const difference = Number(a) - Number(b);
-    return typeof a === 'string' || typeof b === 'string' || Number.isNaN(difference) ? compareText(a, b) : difference;
+    return typeof a === 'string' || typeof b === 'string' || Number.isNaN(difference)
+        ? compareText(toText(a), toText(b))
+        : difference;
 };
 
 /**
