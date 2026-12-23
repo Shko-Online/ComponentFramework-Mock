@@ -13,7 +13,7 @@ export const mockSetControlState = <
     mockGenerator: MockGenerator<TInputs, TOutputs>,
 ) => {
     mockGenerator.context.mode.setControlState.callsFake((state: ComponentFramework.Dictionary) => {
-        mockGenerator.state = { ...state, ...mockGenerator.state };
+        mockGenerator.state = { ...mockGenerator.state, ...state };
         return true;
     });
 };

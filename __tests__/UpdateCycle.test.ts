@@ -194,4 +194,12 @@ describe('Update cycle', () => {
             expect(mockGenerator.context.updatedProperties).toEqual([]);
         });
     });
+
+    describe('setControlState', () => {
+        it('replaces the keys that are already saved and keeps the others', () => {
+            mockGenerator.context.mode.setControlState({ page: 1, view: 'grid' });
+            mockGenerator.context.mode.setControlState({ page: 2 });
+            expect(mockGenerator.state).toEqual({ page: 2, view: 'grid' });
+        });
+    });
 });
