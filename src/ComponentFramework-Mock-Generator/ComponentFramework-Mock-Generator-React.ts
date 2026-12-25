@@ -9,7 +9,7 @@ import type { ComponentValues, MockGenerator, MockGeneratorOverrides } from './M
 import type { MockToRaw, PropertyMap, PropertyToMock } from '../ComponentFramework-Mock';
 import type { ShkoOnline } from '../ShkoOnline';
 
-import { createElement } from 'react';
+import React from 'react';
 import { spy, stub } from 'sinon';
 import { ContextMock } from '../ComponentFramework-Mock';
 import { MetadataDB } from './Metadata.db';
@@ -95,7 +95,7 @@ export class ComponentFrameworkMockGeneratorReact<
     ExecuteUpdateView(): ReactElement {
         this.RefreshParameters();
         this.circuitBreaker = !this.circuitBreaker;
-        return createElement(ReactResizeObserver<TInputs, TOutputs>, {
+        return React.createElement(ReactResizeObserver<TInputs, TOutputs>, {
             componentFrameworkMockGeneratorReact: this,
             circuitBreaker: this.circuitBreaker,
         });
