@@ -1,3 +1,10 @@
+## [0.14.1](https://github.com/Shko-Online/ComponentFramework-Mock/compare/v0.14.0...v0.14.1) (2026-12-25)
+
+
+### Bug Fixes
+
+* load the package as native ES modules in Node ([0c89d86](https://github.com/Shko-Online/ComponentFramework-Mock/commit/0c89d86ff473c97e4e20ab2b6d3bec15e36eff48))
+
 # [0.14.0](https://github.com/Shko-Online/ComponentFramework-Mock/compare/v0.13.0...v0.14.0) (2026-12-25)
 
 
