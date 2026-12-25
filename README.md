@@ -74,6 +74,58 @@ mockGenerator.ExecuteUpdateView();
 
 `*` Also check https://github.com/Shko-Online/ComponentFramework-Mock-Tests and https://github.com/Shko-Online/ComponentFramework-Mock-React-Tests for tests and stories written against PowerApps samples and PowerCAT code components.
 
+## Linked tables, fiscal periods and hierarchies in data sets
+A control can add linked tables and their columns to a data set. They are used in the next `refresh`, and a column of a linked table is named `alias.column`:
+
+```typescript
+dataset.linking.addLinkedEntity({
+    name: 'contact',
+    from: 'contactid',
+    to: 'primarycontactid',
+    linkType: 'outer',
+    alias: 'pc',
+});
+dataset.addColumn?.('fullname', 'pc');
+dataset.refresh();
+// in the next updateView
+dataset.records[id].getValue('pc.fullname');
+```
+
+The rows of the linked table come from the in-memory database, so initialize them in the test. Conditions on a linked table have its alias in `entityAliasName`. A data set has one record for every id: a row that matches several linked rows is shown once, with the first match.
+
+```typescript
+mockGenerator.metadata.initMetadata([contactMetadata]);
+mockGenerator.metadata.initItems({
+    '@odata.context': '#contacts',
+    value: [{ contactid: 'c1', fullname: 'Ana' }],
+});
+```
+
+The fiscal filters use quarters that start on January 1, like a new environment. You can change the settings:
+
+```typescript
+mockGenerator.metadata.fiscalYearSettings = {
+    startMonth: 7,
+    startDay: 1,
+    periodTemplate: 'Monthly', // or Annually, SemiAnnually, Quarterly, FourWeek
+    nameBasedOn: 'StartDate', // or EndDate
+};
+```
+
+The hierarchy filters need a self-referencing relationship that is set as hierarchical, like in Dataverse:
+
+```typescript
+mockGenerator.metadata.upsertRelationshipMetadata({
+    SchemaName: 'account_parent_account',
+    ReferencedEntity: 'account',
+    ReferencingEntity: 'account',
+    ReferencingAttribute: 'parentaccountid',
+    IsHierarchical: true,
+});
+```
+
+`*` The operators have the [numbers of the component framework](https://learn.microsoft.com/power-apps/developer/component-framework/reference/conditionexpression): 75 Above, 76 Under, 77 NotUnder, 78 AboveOrEqual and 79 UnderOrEqual. The `ConditionOperator` of the Dataverse SDK has other numbers for them.
+
 ## UPDATE 2022-12-17!
 We are changing the license of this library from `RPL-1.5` to `MIT` to boost adoption. The owners of the license are Betim Beja and Shko Online LLC. If you want to help with the development of this library and all the other Open Source products by Betim Beja (under the brand AlbanianXrm) and Shko Online LLC you can buy consulting services by contacting us at sales[@](https://shko.online/contact-us)shko.online
 

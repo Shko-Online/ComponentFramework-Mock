@@ -15,6 +15,7 @@ import type {
     Privileges,
 } from './Metadata.types';
 import type { AttributeDB, RelationshipDB } from './SQLQueries';
+import type { FiscalYearSettings } from './FiscalYear';
 
 import alasql from 'alasql';
 
@@ -42,6 +43,7 @@ import {
 import type { LookupReference } from './Wire';
 import { parseODataBind, readFormattedValue, readLookupFromItem, readMultiSelectValue } from './Wire';
 import { invalidRequestError } from './Errors';
+import { getDefaultFiscalYearSettings } from './FiscalYear';
 
 export interface MetadataStoreOptions {
     /**
@@ -91,6 +93,11 @@ export class MetadataStore {
      * Setting this to `true` will warn for missing metadata when doing operations.
      */
     _warnMissingInit: boolean;
+    /**
+     * The fiscal year settings of the organization, used by the fiscal filters of the datasets.
+     * The default is the one of a new environment: quarters that start on January 1.
+     */
+    fiscalYearSettings: FiscalYearSettings;
     db: {
         databaseid: string;
         exec: typeof alasql;
@@ -108,6 +115,7 @@ export class MetadataStore {
 
     constructor(options?: MetadataStoreOptions) {
         this._warnMissingInit = false;
+        this.fiscalYearSettings = getDefaultFiscalYearSettings();
         this._metadataCache = new Map();
         this.db = new (alasql as any).Database();
         this.AttributeMetadataSQL = new AttributeMetadataSQL(this.db.exec.bind(this.db));

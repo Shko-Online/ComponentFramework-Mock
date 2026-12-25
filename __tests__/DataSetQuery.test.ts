@@ -188,8 +188,8 @@ describe('DataSetMock queries', () => {
 
         it('warns about an operator that is not supported and ignores the condition', () => {
             const warn = jest.spyOn(console, 'warn').mockImplementation(() => undefined);
-            expect(show(filterBy('num', 75, '1'))).toHaveLength(25);
-            expect(warn).toHaveBeenCalledWith(expect.stringContaining('75'));
+            expect(show(filterBy('num', 45, '1'))).toHaveLength(25);
+            expect(warn).toHaveBeenCalledWith(expect.stringContaining('45'));
             warn.mockRestore();
         });
     });

@@ -115,6 +115,8 @@ export type {
     DataverseMetadata,
     LookupReference,
     MetadataDBOptions,
+    FiscalPeriodTemplate,
+    FiscalYearSettings,
     MetadataStoreOptions,
     RelationshipMetadata,
     DataverseError,
