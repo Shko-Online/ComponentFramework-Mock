@@ -13,9 +13,14 @@ import { EntityRecordMock } from './DataSetApi/EntityRecord.mock';
 import { FilteringMock } from './DataSetApi/Filtering.mock';
 import { LinkingMock } from './DataSetApi/Linking.mock';
 import { PagingMock } from './DataSetApi/Paging.mock';
-import { matchesFilter, sortRows } from './DataSetApi/queryRows';
+import { addColumns } from './DataSetApi/addColumns';
+import { linkRows } from './DataSetApi/linkRows';
+import { matchesFilter, QueryContext, sortRows } from './DataSetApi/queryRows';
 import { MetadataDB } from '../../ComponentFramework-Mock-Generator/Metadata.db';
 import { AttributeMetadataGenerator } from '../../utils/AttributeMetadataGenerator';
+
+import type { AddedColumn } from './DataSetApi/addColumns';
+import type { LinkedRow } from './DataSetApi/linkRows';
 
 type Column = ComponentFramework.PropertyHelper.DataSetApi.Column;
 
@@ -33,6 +38,8 @@ export class DataSetMock implements ComponentFramework.PropertyTypes.DataSet {
     _onLoaded: SinonStub<[], void>;
     _delay: number;
     _SelectedRecordIds: string[];
+    /** The columns added by the control. They are shown in the next refresh of the dataset. */
+    _AddedColumns: AddedColumn[];
     _updateView?: () => void;
     /**
      * Starts the load of the dataset and pushes the results to the control in another `updateView`.
@@ -77,6 +84,7 @@ export class DataSetMock implements ComponentFramework.PropertyTypes.DataSet {
         };
         this._db = db;
         this._SelectedRecordIds = [];
+        this._AddedColumns = [];
         this._onLoaded = stub();
         this.error = false;
         this.errorMessage = '';
@@ -164,25 +172,41 @@ export class DataSetMock implements ComponentFramework.PropertyTypes.DataSet {
             this._Refresh();
         });
         this._Refresh.callsFake(() => {
-            const columnsResult = this._db.GetAllRows(`${this._boundTable}@columns`);
-            this.columns = columnsResult.rows as Column[];
+            // A dataset that is bound to a table of the metadata can only have the columns the control adds
+            const columnsTable = `${this._boundTable}@columns`;
+            const columns = this._db.getTableMetadata(columnsTable) ? this._db.GetAllRows(columnsTable).rows : [];
+            this.columns = addColumns(
+                this._db,
+                this._boundTable,
+                columns as Column[],
+                this._AddedColumns,
+                this.linking._LinkedEntities,
+            );
             const rows = this._db.GetAllRows(this._boundTable);
             const primaryIdAttribute = rows.entityMetadata?.PrimaryIdAttribute || 'id';
             this.loading = this._loading;
-            let loadedRows: typeof rows.rows = [];
+            let loadedRows: LinkedRow[] = [];
             if (this._loading) {
                 this.paging.pageSize = this.paging._pageSize;
                 this.paging.totalResultCount = 0;
             } else {
                 const sorting = this.sorting.length > 0 ? this.sorting : this._defaultSorting(rows.entityMetadata);
-                const filteredRows = rows.rows.filter((row) => matchesFilter(row, this.filtering._Filter));
-                loadedRows = this.paging._GetLoadedRows(sortRows(filteredRows, sorting));
+                const linkedEntities = this.linking._LinkedEntities;
+                const context = new QueryContext(this._db, this._boundTable, linkedEntities);
+                const filteredRows = linkRows(this._db, rows.rows, linkedEntities).filter(({ row }) =>
+                    matchesFilter(row, this.filtering._Filter, context),
+                );
+                const sortedRows = sortRows(filteredRows, sorting);
+                loadedRows = this.paging._GetLoadedRows(
+                    linkedEntities.length > 0 ? this._distinct(sortedRows, primaryIdAttribute) : sortedRows,
+                );
             }
 
             this.records = {};
-            this.sortedRecordIds = loadedRows.map((row) => row[primaryIdAttribute]);
-            this.sortedRecordIds.forEach((id) => {
-                this.records[id] = new EntityRecordMock(db, this._boundTable, id, this._updateView);
+            this.sortedRecordIds = loadedRows.map(({ row, links }) => {
+                const id = row[primaryIdAttribute];
+                this.records[id] = new EntityRecordMock(db, this._boundTable, id, this._updateView, links);
+                return id;
             });
         });
         this.loading = true;
@@ -211,6 +235,9 @@ export class DataSetMock implements ComponentFramework.PropertyTypes.DataSet {
         this.getSelectedRecordIds = stub();
         this.getSelectedRecordIds.callsFake(() => [...this._SelectedRecordIds]);
         this.addColumn = stub();
+        this.addColumn.callsFake((name, entityAlias) => {
+            this._AddedColumns.push({ name, entityAlias });
+        });
         this.getTargetEntityType = stub();
         this.getTargetEntityType.callsFake(() => {
             return this._boundTable;
@@ -256,6 +283,17 @@ export class DataSetMock implements ComponentFramework.PropertyTypes.DataSet {
         } else {
             this._Refresh();
         }
+    }
+
+    /**
+     * A dataset has one record for every id, so a row with several matches in a linked table shows the first one.
+     */
+    private _distinct(rows: LinkedRow[], primaryIdAttribute: string) {
+        const ids = new Set<unknown>();
+        return rows.filter(({ row }) => {
+            const id = row[primaryIdAttribute];
+            return !ids.has(id) && ids.add(id);
+        });
     }
 
     private _defaultSorting(entityMetadata?: ShkoOnline.EntityMetadata) {

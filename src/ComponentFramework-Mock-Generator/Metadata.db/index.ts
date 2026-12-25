@@ -32,6 +32,8 @@ export { getSqlTypeForAttribute } from './getSQLTypeForAttribute';
 export { AttributeType, OptionSetType } from './AttributeType';
 import type * as DataverseMetadata from './Metadata.types';
 export type { DataverseMetadata };
+export { FiscalCalendar, getDefaultFiscalYearSettings } from './FiscalYear';
+export type { DateRange, FiscalPeriodTemplate, FiscalYearSettings } from './FiscalYear';
 export { MetadataStore } from './MetadataStore';
 export type { LookupValueWithNavigation, MetadataStoreOptions, RelationshipMetadata } from './MetadataStore';
 export { MetadataDB } from './Metadata.db';
