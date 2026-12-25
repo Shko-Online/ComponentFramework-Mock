@@ -6,3 +6,4 @@ storybook/
 jest.config.js
 setup-tests.ts
 .github
+scripts/

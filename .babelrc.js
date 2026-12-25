@@ -38,6 +38,7 @@ module.exports = {
         '@babel/preset-flow',
     ],
     plugins: [
+        ...(modules === false ? ['./scripts/importExtensions.js'] : []),
         [
             '@babel/plugin-proposal-decorators',
             {

@@ -6,12 +6,15 @@
 import type { JSXElementConstructor, ReactElement } from 'react';
 import type { ShkoOnline } from '../ShkoOnline';
 
-import { createElement, Fragment, useCallback, useEffect, useRef, useState } from 'react';
+// React 16.8 has no named exports for the ES modules of Node
+import React from 'react';
 import { ComponentFrameworkMockGeneratorReact } from './ComponentFramework-Mock-Generator-React';
 import { mockNotifyOutputChanged } from './mockNotifyOutputChanged';
 import { mockRefreshDatasets } from './mockRefreshDatasets';
 import { runUpdateView } from './updateViewCycle';
 import { DataSetMock } from '../ComponentFramework-Mock/PropertyTypes';
+
+const { createElement, Fragment, useCallback, useEffect, useRef, useState } = React;
 
 export interface ReactResizeObserverProps<
     TInputs extends ShkoOnline.PropertyTypes<TInputs>,
