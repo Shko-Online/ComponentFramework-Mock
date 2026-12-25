@@ -1,3 +1,10 @@
+# [0.14.0](https://github.com/Shko-Online/ComponentFramework-Mock/compare/v0.13.0...v0.14.0) (2026-12-25)
+
+
+### Features
+
+* support linked entities, and fiscal and hierarchy filters, in datasets ([2245cf1](https://github.com/Shko-Online/ComponentFramework-Mock/commit/2245cf183658f50cf9a3aaf76d0c02bc84717a59))
+
 # [0.13.0](https://github.com/Shko-Online/ComponentFramework-Mock/compare/v0.12.1...v0.13.0) (2026-12-23)
 
 
